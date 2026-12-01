@@ -22,11 +22,10 @@ export default function Home() {
   const [url, setUrl] = useState(
     "https://example.com/products/womens-cotton-crew-neck-t-shirt",
   );
-  const [title, setTitle] = useState("Cotton Crew Neck Tee");
-  const [description, setDescription] = useState(
-    "Soft everyday tee for layering.",
-  );
-  const [siteProductType, setSiteProductType] = useState("New Arrivals");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [siteProductType, setSiteProductType] = useState("");
+  const [autoFetchMetadata, setAutoFetchMetadata] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ClassifyResponseItem | null>(null);
@@ -40,7 +39,13 @@ export default function Home() {
       const res = await fetch("/api/classify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url, title, description, siteProductType }),
+        body: JSON.stringify({
+          url,
+          title,
+          description,
+          siteProductType,
+          autoFetchMetadata,
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Request failed");
@@ -89,7 +94,9 @@ export default function Home() {
           Apparel KMS Portal
         </h1>
         <p className="mt-2 text-sm text-gray-400">
-          URL-slug–driven classification with MongoDB vector KMS and Gemini.
+          Only the <strong className="font-medium text-gray-200">URL</strong> is
+          required. Title, description, and shop category improve edge cases;
+          slug tokens fill gaps or optional page fetch can run on the server.
         </p>
       </header>
 
@@ -104,16 +111,24 @@ export default function Home() {
               onChange={(e) => setUrl(e.target.value)}
             />
           </label>
-          <label className="grid gap-1 text-sm">
-            Title
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={autoFetchMetadata}
+              onChange={(e) => setAutoFetchMetadata(e.target.checked)}
+            />
+            Fetch title &amp; description from product page when fields are empty
+          </label>
+          <label className="grid gap-1 text-sm text-gray-400">
+            Title <span className="text-xs">(optional)</span>
             <input
               className="rounded-lg border border-white/10 bg-black/30 px-3 py-2"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
           </label>
-          <label className="grid gap-1 text-sm">
-            Description
+          <label className="grid gap-1 text-sm text-gray-400">
+            Description <span className="text-xs">(optional)</span>
             <textarea
               className="rounded-lg border border-white/10 bg-black/30 px-3 py-2"
               rows={2}
@@ -121,8 +136,8 @@ export default function Home() {
               onChange={(e) => setDescription(e.target.value)}
             />
           </label>
-          <label className="grid gap-1 text-sm">
-            Site product type / category
+          <label className="grid gap-1 text-sm text-gray-400">
+            Site product type / category <span className="text-xs">(optional)</span>
             <input
               className="rounded-lg border border-white/10 bg-black/30 px-3 py-2"
               value={siteProductType}
@@ -164,7 +179,19 @@ export default function Home() {
               </span>
             )}
             <span className="text-xs text-gray-500">{result.latencyMs} ms</span>
+            {result.usedGemini ? (
+              <span className="text-xs text-amber-400/90">Gemini used</span>
+            ) : (
+              <span className="text-xs text-green-400/90">KMS only (no chat)</span>
+            )}
           </div>
+
+          <InfoCard title="Input sources">
+            <p className="text-sm text-gray-300">
+              Title: {result.titleSource} · Description:{" "}
+              {result.descriptionSource}
+            </p>
+          </InfoCard>
 
           <InfoCard title="Slug tokens">
             <p className="text-sm">{result.slugTokens.join(", ") || "—"}</p>

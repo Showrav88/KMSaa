@@ -99,6 +99,12 @@ export function buildNormalizedKey(
   return [slugPart, titlePart].filter(Boolean).join("|");
 }
 
+export function titleFromSlugTokens(tokens: string[]): string {
+  return tokens
+    .map((w) => (w.length > 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
+    .join(" ");
+}
+
 export function buildEmbeddingInput(params: {
   slugTokens: string[];
   title: string;

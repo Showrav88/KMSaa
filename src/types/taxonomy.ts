@@ -30,6 +30,8 @@ export const ClassifyItemSchema = z.object({
   title: z.string().optional().default(""),
   description: z.string().optional().default(""),
   siteProductType: z.string().optional().default(""),
+  /** When true, server fetches HTML for title/description only if those fields are empty */
+  autoFetchMetadata: z.boolean().optional().default(false),
 });
 
 export const ClassifyRequestSchema = z.union([
@@ -37,7 +39,7 @@ export const ClassifyRequestSchema = z.union([
   z.object({ items: z.array(ClassifyItemSchema).min(1).max(50) }),
 ]);
 
-export type ClassifyItem = z.infer<typeof ClassifyItemSchema>;
+export type ClassifyItem = z.input<typeof ClassifyItemSchema>;
 
 export const EnrichmentSchema = z.object({
   categoryPath: z
@@ -79,6 +81,9 @@ export interface ClassifyResponseItem {
   reconciliationNote: string;
   learned: boolean;
   latencyMs: number;
+  usedGemini: boolean;
+  titleSource: "provided" | "fetched" | "slug";
+  descriptionSource: "provided" | "fetched" | "empty";
 }
 
 export const KMS_HIT_THRESHOLD = 0.85;

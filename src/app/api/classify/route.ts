@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ClassifyRequestSchema, ClassifyItemSchema } from "@/types/taxonomy";
 import { classifyBatch, classifyProduct } from "@/lib/kms-engine";
 import { assertAiConfigured } from "@/lib/ai";
+import { resolveClassifyInput } from "@/lib/resolve-input";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -25,8 +26,9 @@ export async function POST(request: Request) {
     }
 
     const item = ClassifyItemSchema.parse(data);
-    const result = await classifyProduct(item);
-    return NextResponse.json({ result });
+    const resolved = await resolveClassifyInput(item);
+    const result = await classifyProduct(resolved.item, resolved.provenance);
+    return NextResponse.json({ result, provenance: resolved.provenance });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Classification failed";
     console.error("[classify]", err);
