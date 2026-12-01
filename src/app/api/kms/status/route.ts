@@ -16,15 +16,15 @@ export async function GET() {
     const hasGeminiKey = Boolean(
       process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim(),
     );
-    const key = process.env.GOOGLE_GENERATIVE_AI_API_KEY ?? "";
-    const geminiKeyLooksValid = key.startsWith("AIza");
-    const geminiKeyWrongPrefix = key.startsWith("AQ.");
+    const key =
+      process.env.GOOGLE_GENERATIVE_AI_API_KEY ??
+      process.env.GEMINI_API_KEY ??
+      "";
+    const geminiKeyLooksValid =
+      key.startsWith("AIza") || key.startsWith("AQ.");
 
     let hint: string | undefined;
-    if (geminiKeyWrongPrefix) {
-      hint =
-        "Key starts with AQ. — replace with a full AIzaSy... key from AI Studio Create API key dialog.";
-    } else if (total === 0) {
+    if (total === 0) {
       hint =
         "No data yet — run npm run seed:taxonomy locally or enable Render preDeploy seed.";
     }
@@ -35,9 +35,8 @@ export async function GET() {
       collection: target.collection,
       documentCount: total,
       bySource: Object.fromEntries(bySource.map((r) => [r._id, r.n])),
-      hasGeminiKey,
+      hasGeminiKey: Boolean(key.trim()),
       geminiKeyLooksValid,
-      geminiKeyWrongPrefix,
       hint,
     });
   } catch (err) {

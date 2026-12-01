@@ -18,11 +18,7 @@ MONGODB_DB_NAME=test
 GOOGLE_GENERATIVE_AI_API_KEY=AIzaSyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-**Gemini key (important):**
-
-- Must be copied from **Create API key** and start with **`AIzaSy`**
-- The API Keys **table** shows names ending in `...gMBg` — do **not** paste values starting with **`AQ.`** into `.env.local`
-- If you lost the secret, **Create API key** again and replace the old value on Render
+**Gemini key:** From [AI Studio](https://aistudio.google.com/apikey) — valid formats include legacy **`AIzaSy...`** or newer auth keys **`AQ....`** (copy full key from API key details).
 
 ## 2. Pull latest `main` and install
 

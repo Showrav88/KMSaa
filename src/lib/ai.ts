@@ -6,8 +6,15 @@ import {
   type EnrichmentResult,
 } from "@/types/taxonomy";
 
+function geminiApiKey(): string | undefined {
+  return (
+    process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() ||
+    process.env.GEMINI_API_KEY?.trim()
+  );
+}
+
 const google = createGoogleGenerativeAI({
-  apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+  apiKey: geminiApiKey(),
 });
 
 /** Google AI Studio (v1beta); `text-embedding-004` is not available on this API. */
@@ -72,8 +79,10 @@ RULES:
 }
 
 export function assertAiConfigured(): void {
-  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    throw new Error("GOOGLE_GENERATIVE_AI_API_KEY is not set");
+  if (!geminiApiKey()) {
+    throw new Error(
+      "GOOGLE_GENERATIVE_AI_API_KEY or GEMINI_API_KEY is not set",
+    );
   }
 }
 
