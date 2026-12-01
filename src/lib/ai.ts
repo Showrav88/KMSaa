@@ -1,0 +1,64 @@
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { embed, embedMany, generateObject } from "ai";
+import { EnrichmentSchema, type EnrichmentResult } from "@/types/taxonomy";
+
+const google = createGoogleGenerativeAI({
+  apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+});
+
+const EMBEDDING_MODEL = "text-embedding-004";
+const CHAT_MODEL = "gemini-2.0-flash";
+
+export async function embedText(text: string): Promise<number[]> {
+  const { embedding } = await embed({
+    model: google.textEmbeddingModel(EMBEDDING_MODEL),
+    value: text,
+  });
+  return embedding;
+}
+
+export async function embedManyTexts(texts: string[]): Promise<number[][]> {
+  const { embeddings } = await embedMany({
+    model: google.textEmbeddingModel(EMBEDDING_MODEL),
+    values: texts,
+  });
+  return embeddings;
+}
+
+export async function enrichClassification(params: {
+  slugTokens: string[];
+  title: string;
+  description: string;
+  siteProductType: string;
+  kmsMatchCategory: string | null;
+  kmsScore: number | null;
+  slugGender: string | null;
+}): Promise<EnrichmentResult> {
+  const { object } = await generateObject({
+    model: google(CHAT_MODEL),
+    schema: EnrichmentSchema,
+    prompt: `You classify apparel and accessories products into Google Product Taxonomy paths (must start with "Apparel & Accessories >").
+
+INPUT:
+- URL slug tokens: ${params.slugTokens.join(", ")}
+- Title: ${params.title || "(none)"}
+- Description: ${params.description.slice(0, 400) || "(none)"}
+- External site product type: ${params.siteProductType || "(none)"}
+- KMS vector match category: ${params.kmsMatchCategory ?? "(no KMS hit)"}
+- KMS similarity score: ${params.kmsScore ?? "N/A"}
+- Gender hint from URL slug: ${params.slugGender ?? "none"}
+
+RULES:
+1. Reconciliation: Trust the KMS category over vague external tags like "New Arrivals", "Sale", "Featured". Only override KMS when external type is a specific garment noun that clearly contradicts KMS.
+2. Gender: Prefer explicit slug tokens (women before men). Use title/description if slug is ambiguous.
+3. Alignment: Rewrite alignedTitle and alignedDescription to sound natural but preserve exact garment/accessory nouns and key modifiers from the URL slug tokens.
+4. Set confidence 0.0-1.0 based on certainty.`,
+  });
+  return object;
+}
+
+export function assertAiConfigured(): void {
+  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    throw new Error("GOOGLE_GENERATIVE_AI_API_KEY is not set");
+  }
+}
