@@ -15,10 +15,14 @@ Example (replace with your values):
 ```env
 MONGODB_URI=mongodb+srv://USER:PASS@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
 MONGODB_DB_NAME=test
-GOOGLE_GENERATIVE_AI_API_KEY=AIzaSy...
+GOOGLE_GENERATIVE_AI_API_KEY=AIzaSyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-**Gemini key:** Create at [Google AI Studio](https://aistudio.google.com/apikey). Must start with **`AIzaSy`**. A Render key starting with **`AQ.`** is the wrong product and **seeds will fail** (this is the most common reason Atlas stays empty while `MONGODB_URI` is correct).
+**Gemini key (important):**
+
+- Must be copied from **Create API key** and start with **`AIzaSy`**
+- The API Keys **table** shows names ending in `...gMBg` — do **not** paste values starting with **`AQ.`** into `.env.local`
+- If you lost the secret, **Create API key** again and replace the old value on Render
 
 ## 2. Pull latest `main` and install
 
