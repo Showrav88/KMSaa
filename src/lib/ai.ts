@@ -62,3 +62,8 @@ export function assertAiConfigured(): void {
     throw new Error("GOOGLE_GENERATIVE_AI_API_KEY is not set");
   }
 }
+
+/** Default: skip Gemini chat when KMS vector score >= hit threshold */
+export function shouldSkipLlmOnKmsHit(): boolean {
+  return process.env.KMS_SKIP_LLM_ON_HIT !== "false";
+}

@@ -12,7 +12,13 @@ import {
   detectGenderFromTokens,
   extractSlugTokens,
 } from "@/lib/url-parser";
-import { embedText, enrichClassification } from "@/lib/ai";
+import { embedText, enrichClassification, shouldSkipLlmOnKmsHit } from "@/lib/ai";
+import { buildFastAlignedCopy } from "@/lib/slug-align";
+import {
+  resolveClassifyInput,
+  type InputProvenance,
+  type ResolvedClassifyItem,
+} from "@/lib/resolve-input";
 
 interface VectorSearchResult {
   doc: KmsNodeDocument;
@@ -89,15 +95,19 @@ async function upsertLearnedNode(params: {
 
 export async function classifyProduct(
   item: ClassifyItem,
+  provenance?: InputProvenance,
 ): Promise<ClassifyResponseItem> {
   const start = Date.now();
   const slugTokens = extractSlugTokens(item.url);
   const slugGender = detectGenderFromTokens(slugTokens);
+  const title = item.title ?? "";
+  const description = item.description ?? "";
+  const siteProductType = item.siteProductType ?? "";
   const embeddingInput = buildEmbeddingInput({
     slugTokens,
-    title: item.title,
-    description: item.description,
-    siteProductType: item.siteProductType,
+    title,
+    description,
+    siteProductType,
   });
 
   const embedding = await embedText(embeddingInput);
@@ -109,45 +119,80 @@ export async function classifyProduct(
     await incrementHitCount(String(top.doc._id));
   }
 
-  const enrichment = await enrichClassification({
-    slugTokens,
-    title: item.title,
-    description: item.description,
-    siteProductType: item.siteProductType,
-    kmsMatchCategory: top?.doc.categoryPath ?? null,
-    kmsScore: top?.score ?? null,
-    slugGender,
-  });
+  const titleSource = provenance?.titleSource ?? (item.title ? "provided" : "slug");
+  const descriptionSource =
+    provenance?.descriptionSource ?? (item.description ? "provided" : "empty");
 
-  let categoryPath = enrichment.categoryPath;
-  let gender = enrichment.gender;
-  let confidence = enrichment.confidence;
+  const fastPath = kmsHit && top && shouldSkipLlmOnKmsHit();
+  let usedGemini = true;
 
-  if (kmsHit && top) {
-    if (enrichment.confidence < top.doc.confidence) {
-      categoryPath = top.doc.categoryPath;
-      gender = top.doc.gender;
-      confidence = Math.max(enrichment.confidence, top.score);
-    }
-  }
+  let categoryPath: string;
+  let gender: Gender;
+  let confidence: number;
+  let alignedTitle: string;
+  let alignedDescription: string;
+  let reconciliationNote: string;
+  let learned = false;
 
-  if (slugGender && !kmsHit) {
-    gender = slugGender;
-  }
-
-  const learned =
-    !kmsHit &&
-    enrichment.confidence >= KMS_LEARN_THRESHOLD;
-
-  if (learned) {
-    const normalizedKey = buildNormalizedKey(slugTokens, item.title);
-    await upsertLearnedNode({
-      normalizedKey,
+  if (fastPath) {
+    usedGemini = false;
+    categoryPath = top.doc.categoryPath;
+    gender = slugGender ?? top.doc.gender;
+    confidence = Math.max(top.score, top.doc.confidence);
+    const aligned = buildFastAlignedCopy({
+      slugTokens,
+      title,
+      description,
       categoryPath,
-      gender,
-      confidence: enrichment.confidence,
-      embedding,
     });
+    alignedTitle = aligned.alignedTitle;
+    alignedDescription = aligned.alignedDescription;
+    reconciliationNote =
+      "KMS vector hit (≥0.85); classification from dataset — Gemini chat skipped.";
+  } else {
+    const enrichment = await enrichClassification({
+      slugTokens,
+      title,
+      description,
+      siteProductType,
+      kmsMatchCategory: top?.doc.categoryPath ?? null,
+      kmsScore: top?.score ?? null,
+      slugGender,
+    });
+
+    categoryPath = enrichment.categoryPath;
+    gender = enrichment.gender;
+    confidence = enrichment.confidence;
+    alignedTitle = enrichment.alignedTitle;
+    alignedDescription = enrichment.alignedDescription;
+    reconciliationNote = enrichment.reconciliationNote;
+
+    if (kmsHit && top) {
+      if (enrichment.confidence < top.doc.confidence) {
+        categoryPath = top.doc.categoryPath;
+        gender = top.doc.gender;
+        confidence = Math.max(enrichment.confidence, top.score);
+      }
+    }
+
+    if (slugGender && !kmsHit) {
+      gender = slugGender;
+    }
+
+    learned =
+      !kmsHit &&
+      enrichment.confidence >= KMS_LEARN_THRESHOLD;
+
+    if (learned) {
+      const normalizedKey = buildNormalizedKey(slugTokens, title);
+      await upsertLearnedNode({
+        normalizedKey,
+        categoryPath,
+        gender,
+        confidence: enrichment.confidence,
+        embedding,
+      });
+    }
   }
 
   return {
@@ -161,20 +206,24 @@ export async function classifyProduct(
     categoryPath,
     gender,
     confidence,
-    alignedTitle: enrichment.alignedTitle,
-    alignedDescription: enrichment.alignedDescription,
-    reconciliationNote: enrichment.reconciliationNote,
+    alignedTitle,
+    alignedDescription,
+    reconciliationNote,
     learned,
     latencyMs: Date.now() - start,
+    usedGemini,
+    titleSource,
+    descriptionSource,
   };
 }
 
 export async function classifyBatch(
-  items: ClassifyItem[],
+  items: ResolvedClassifyItem[],
 ): Promise<ClassifyResponseItem[]> {
   const results: ClassifyResponseItem[] = [];
-  for (const item of items) {
-    results.push(await classifyProduct(item));
+  for (const raw of items) {
+    const { item, provenance } = await resolveClassifyInput(raw);
+    results.push(await classifyProduct(item, provenance));
   }
   return results;
 }

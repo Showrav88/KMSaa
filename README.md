@@ -38,9 +38,15 @@ npm run dev
    - `MONGODB_URI`
    - `GOOGLE_GENERATIVE_AI_API_KEY`
 
+## Classify inputs
+
+**Required:** `url` only. The engine derives title from URL slug tokens, optionally fetches page `<title>` / meta (`autoFetchMetadata: true`), and uses title, description, and site category when you supply them for harder cases.
+
+**Gemini usage:** Every request still uses **embeddings** for vector search. When `KMS_SKIP_LLM_ON_HIT=true` (default), a KMS hit (≥0.85) skips Gemini **chat** — category comes from MongoDB.
+
 ## API
 
-- `POST /api/classify` — body: `{ url, title?, description?, siteProductType? }` or `{ items: [...] }`
+- `POST /api/classify` — `{ url, title?, description?, siteProductType?, autoFetchMetadata? }` or `{ items: [...] }`
 - `POST /api/kms/verify` — human verify lock: `{ normalizedKey, categoryPath, gender, embeddingText }`
 
 ## Architecture

@@ -13,3 +13,5 @@ services:
         sync: false
       - key: GOOGLE_GENERATIVE_AI_API_KEY
         sync: false
+      - key: KMS_SKIP_LLM_ON_HIT
+        value: "true"
