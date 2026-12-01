@@ -3,6 +3,7 @@
  * Requires Atlas Vector Search index `vector_index` on `embedding` (768 dims).
  */
 import "./load-env";
+import { assertSeedEnv } from "./seed-env-check";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { getKmsCollection } from "../src/lib/mongodb";
@@ -21,6 +22,7 @@ function parseTaxonomyLines(raw: string): string[] {
 }
 
 async function main() {
+  assertSeedEnv();
   const filePath = join(process.cwd(), "data", "google-taxonomy.txt");
   const lines = parseTaxonomyLines(readFileSync(filePath, "utf-8"));
   console.log(`Seeding ${lines.length} taxonomy paths…`);

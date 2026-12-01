@@ -2,6 +2,7 @@
  * Ingests sample-products.jsonl in batches of 250 with simple retry.
  */
 import "./load-env";
+import { assertSeedEnv } from "./seed-env-check";
 import { createReadStream } from "fs";
 import { createInterface } from "readline";
 import { join } from "path";
@@ -47,6 +48,7 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 async function main() {
+  assertSeedEnv();
   const filePath = join(process.cwd(), "data", "sample-products.jsonl");
   const rl = createInterface({ input: createReadStream(filePath) });
 

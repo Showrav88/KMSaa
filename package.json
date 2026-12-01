@@ -9,6 +9,8 @@
     "lint": "next lint",
     "seed:taxonomy": "tsx scripts/seed-taxonomy.ts",
     "seed:dataset": "tsx scripts/seed-dataset.ts",
+    "seed:if-empty": "tsx scripts/seed-if-empty.ts",
+    "seed:all": "tsx scripts/seed-taxonomy.ts && tsx scripts/seed-dataset.ts",
     "test:accuracy": "tsx scripts/test-accuracy.ts"
   },
   "dependencies": {

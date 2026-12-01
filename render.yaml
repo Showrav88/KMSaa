@@ -4,6 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm install && npm run build
+    preDeployCommand: npm run seed:if-empty
     startCommand: npm start
     healthCheckPath: /
     envVars:

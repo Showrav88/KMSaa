@@ -18,7 +18,7 @@ MONGODB_DB_NAME=test
 GOOGLE_GENERATIVE_AI_API_KEY=AIzaSy...
 ```
 
-**Gemini key:** Create at [Google AI Studio](https://aistudio.google.com/apikey). Keys usually start with `AIzaSy`. If seed fails on auth, the key may be from the wrong Google product.
+**Gemini key:** Create at [Google AI Studio](https://aistudio.google.com/apikey). Must start with **`AIzaSy`**. A Render key starting with **`AQ.`** is the wrong product and **seeds will fail** (this is the most common reason Atlas stays empty while `MONGODB_URI` is correct).
 
 ## 2. Pull latest `main` and install
 

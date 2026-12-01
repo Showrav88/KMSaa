@@ -19,13 +19,17 @@ Self-learning **Category** (Google Product Taxonomy) and **Gender** classificati
 
 2. Create the vector index — see [docs/atlas-vector-index.md](docs/atlas-vector-index.md).
 
-3. Install and seed:
+3. Install and seed (seeds **do not run** from `next start` alone):
 
 ```bash
 npm install
 npm run seed:taxonomy
 npm run seed:dataset
 ```
+
+   Or one shot: `npm run seed:all`. On Render, `preDeployCommand` runs `seed:if-empty` when the collection has zero documents.
+
+4. Check data: open `GET /api/kms/status` on your deploy (shows DB name, document count).
 
 4. Dev server:
 
