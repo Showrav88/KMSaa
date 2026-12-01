@@ -11,6 +11,8 @@ services:
         value: "22"
       - key: MONGODB_URI
         sync: false
+      - key: MONGODB_DB_NAME
+        value: test
       - key: GOOGLE_GENERATIVE_AI_API_KEY
         sync: false
       - key: KMS_SKIP_LLM_ON_HIT

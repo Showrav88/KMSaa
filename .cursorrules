@@ -6,4 +6,4 @@
 - Gender token checks: always match `women`/`womens` before `men`/`mens` (word boundaries).
 - Default AI: `@ai-sdk/google` with `text-embedding-004` and `gemini-2.0-flash`.
 - KMS thresholds: hit >= 0.85, learn >= 0.88.
-- MongoDB DB: `apparel_kms`, collection: `taxonomy_nodes`, vector index: `vector_index`.
+- MongoDB: `MONGODB_URI` = cluster; `MONGODB_DB_NAME` (default `apparel_kms` or `test`), collection `taxonomy_nodes`, vector index `vector_index`.

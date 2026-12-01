@@ -5,13 +5,14 @@ Self-learning **Category** (Google Product Taxonomy) and **Gender** classificati
 ## Stack
 
 - Next.js 15 (App Router) + TypeScript + Tailwind
-- MongoDB Atlas (`apparel_kms.taxonomy_nodes`)
+- MongoDB Atlas — one **cluster URI** can hold many databases; KMS defaults to `apparel_kms.taxonomy_nodes`, or set `MONGODB_DB_NAME=test` to use your existing `test` database on the same cluster
 - Vercel AI SDK + `@ai-sdk/google` (`text-embedding-004`, `gemini-2.0-flash`)
 
 ## Setup
 
 1. Copy `.env.example` → `.env.local` and set:
-   - `MONGODB_URI` (your Atlas connection string — same value you add on Render)
+   - `MONGODB_URI` — from Atlas: **Connect → Drivers** → copy `mongodb+srv://...` (cluster-wide; not tied to one database)
+   - Optional `MONGODB_DB_NAME=test` if you want KMS data beside `notes` / `posts` / `users`
    - `GOOGLE_GENERATIVE_AI_API_KEY` ([Google AI Studio](https://aistudio.google.com/apikey))
 
 2. Create the vector index — see [docs/atlas-vector-index.md](docs/atlas-vector-index.md).

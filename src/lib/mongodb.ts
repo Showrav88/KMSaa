@@ -1,8 +1,13 @@
 import { Collection, Db, MongoClient } from "mongodb";
 import type { KmsNodeDocument } from "@/types/taxonomy";
 
-const DB_NAME = "apparel_kms";
-const COLLECTION_NAME = "taxonomy_nodes";
+function dbName(): string {
+  return process.env.MONGODB_DB_NAME?.trim() || "apparel_kms";
+}
+
+function collectionName(): string {
+  return process.env.MONGODB_COLLECTION?.trim() || "taxonomy_nodes";
+}
 
 declare global {
   var _mongoClientPromise: Promise<MongoClient> | undefined;
@@ -30,10 +35,15 @@ function getClientPromise(): Promise<MongoClient> {
 
 export async function getDb(): Promise<Db> {
   const client = await getClientPromise();
-  return client.db(DB_NAME);
+  return client.db(dbName());
 }
 
 export async function getKmsCollection(): Promise<Collection<KmsNodeDocument>> {
   const db = await getDb();
-  return db.collection<KmsNodeDocument>(COLLECTION_NAME);
+  return db.collection<KmsNodeDocument>(collectionName());
+}
+
+/** For logs / Atlas UI: cluster URI is shared; app picks this database. */
+export function getMongoTarget(): { database: string; collection: string } {
+  return { database: dbName(), collection: collectionName() };
 }
