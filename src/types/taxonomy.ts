@@ -31,7 +31,7 @@ export const ClassifyItemSchema = z.object({
   description: z.string().optional().default(""),
   siteProductType: z.string().optional().default(""),
   /** When true, server fetches HTML for title/description only if those fields are empty */
-  autoFetchMetadata: z.boolean().optional().default(false),
+  autoFetchMetadata: z.boolean().optional().default(true),
 });
 
 export const ClassifyRequestSchema = z.union([

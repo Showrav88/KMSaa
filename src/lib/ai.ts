@@ -5,6 +5,7 @@ import {
   EnrichmentSchema,
   type EnrichmentResult,
 } from "@/types/taxonomy";
+import { getChatModelId, getEmbeddingModelId } from "@/lib/model-config";
 
 function geminiApiKey(): string | undefined {
   return (
@@ -17,10 +18,6 @@ const google = createGoogleGenerativeAI({
   apiKey: geminiApiKey(),
 });
 
-/** Google AI Studio (v1beta); `text-embedding-004` is not available on this API. */
-const EMBEDDING_MODEL = "gemini-embedding-001";
-const CHAT_MODEL = "gemini-2.0-flash";
-
 const embeddingProviderOptions = {
   google: {
     outputDimensionality: EMBEDDING_DIMENSIONS,
@@ -30,7 +27,7 @@ const embeddingProviderOptions = {
 
 export async function embedText(text: string): Promise<number[]> {
   const { embedding } = await embed({
-    model: google.textEmbeddingModel(EMBEDDING_MODEL),
+    model: google.textEmbeddingModel(getEmbeddingModelId()),
     value: text,
     providerOptions: embeddingProviderOptions,
   });
@@ -39,7 +36,7 @@ export async function embedText(text: string): Promise<number[]> {
 
 export async function embedManyTexts(texts: string[]): Promise<number[][]> {
   const { embeddings } = await embedMany({
-    model: google.textEmbeddingModel(EMBEDDING_MODEL),
+    model: google.textEmbeddingModel(getEmbeddingModelId()),
     values: texts,
     providerOptions: embeddingProviderOptions,
   });
@@ -56,9 +53,11 @@ export async function enrichClassification(params: {
   slugGender: string | null;
 }): Promise<EnrichmentResult> {
   const { object } = await generateObject({
-    model: google(CHAT_MODEL),
+    model: google(getChatModelId()),
     schema: EnrichmentSchema,
     prompt: `You classify apparel and accessories products into Google Product Taxonomy paths (must start with "Apparel & Accessories >").
+
+PRIMARY SIGNAL: URL slug tokens (trust these most).
 
 INPUT:
 - URL slug tokens: ${params.slugTokens.join(", ")}

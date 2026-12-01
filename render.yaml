@@ -18,3 +18,7 @@ services:
         sync: false
       - key: KMS_SKIP_LLM_ON_HIT
         value: "true"
+      - key: GEMINI_CHAT_MODEL
+        value: "gemini-3.8-flash"
+      - key: GEMINI_EMBEDDING_MODEL
+        value: "gemini-embedding-001"

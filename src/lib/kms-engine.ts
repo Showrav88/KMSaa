@@ -12,6 +12,10 @@ import {
   detectGenderFromTokens,
   extractSlugTokens,
 } from "@/lib/url-parser";
+import {
+  categoryFromSlugTokens,
+  slugOnlyEmbeddingText,
+} from "@/lib/slug-taxonomy";
 import { embedText, enrichClassification, shouldSkipLlmOnKmsHit } from "@/lib/ai";
 import { buildFastAlignedCopy } from "@/lib/slug-align";
 import {
@@ -46,14 +50,22 @@ async function vectorSearch(
     },
   ];
 
-  const results = await col.aggregate<KmsNodeDocument & { score: number }>(
-    pipeline,
-  ).toArray();
+  try {
+    const results = await col.aggregate<KmsNodeDocument & { score: number }>(
+      pipeline,
+    ).toArray();
 
-  return results.map((r) => ({
-    doc: r,
-    score: r.score ?? 0,
-  }));
+    return results.map((r) => ({
+      doc: r,
+      score: r.score ?? 0,
+    }));
+  } catch (err) {
+    console.warn(
+      "[kms] $vectorSearch failed (create Atlas index vector_index?):",
+      err instanceof Error ? err.message : err,
+    );
+    return [];
+  }
 }
 
 async function incrementHitCount(id: string): Promise<void> {
@@ -103,12 +115,18 @@ export async function classifyProduct(
   const title = item.title ?? "";
   const description = item.description ?? "";
   const siteProductType = item.siteProductType ?? "";
-  const embeddingInput = buildEmbeddingInput({
-    slugTokens,
-    title,
-    description,
-    siteProductType,
-  });
+  const slugFirst =
+    process.env.KMS_EMBED_SLUG_ONLY === "true" ||
+    (!title.trim() && !description.trim() && !siteProductType.trim());
+
+  const embeddingInput = slugFirst
+    ? slugOnlyEmbeddingText(slugTokens)
+    : buildEmbeddingInput({
+        slugTokens,
+        title,
+        description,
+        siteProductType,
+      });
 
   const embedding = await embedText(embeddingInput);
   const matches = await vectorSearch(embedding);
@@ -149,6 +167,24 @@ export async function classifyProduct(
     alignedDescription = aligned.alignedDescription;
     reconciliationNote =
       "KMS vector hit (≥0.85); classification from dataset — Gemini chat skipped.";
+  } else if (!kmsHit && categoryFromSlugTokens(slugTokens)) {
+    const slugCategory = categoryFromSlugTokens(slugTokens)!;
+    usedGemini = false;
+    categoryPath = slugCategory;
+    gender = slugGender ?? "Unisex";
+    confidence = top?.score ?? 0.72;
+    const aligned = buildFastAlignedCopy({
+      slugTokens,
+      title,
+      description,
+      categoryPath,
+    });
+    alignedTitle = aligned.alignedTitle;
+    alignedDescription = aligned.alignedDescription;
+    reconciliationNote =
+      top?.score
+        ? `URL slug rules; weak KMS score ${top.score.toFixed(3)} — category from slug keywords.`
+        : "URL slug keyword rules (vector index missing or no strong match).";
   } else {
     const enrichment = await enrichClassification({
       slugTokens,
