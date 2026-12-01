@@ -7,9 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed:taxonomy": "tsx --env-file=.env.local scripts/seed-taxonomy.ts",
-    "seed:dataset": "tsx --env-file=.env.local scripts/seed-dataset.ts",
-    "test:accuracy": "tsx --env-file=.env.local scripts/test-accuracy.ts"
+    "seed:taxonomy": "tsx scripts/seed-taxonomy.ts",
+    "seed:dataset": "tsx scripts/seed-dataset.ts",
+    "test:accuracy": "tsx scripts/test-accuracy.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^2.0.0",

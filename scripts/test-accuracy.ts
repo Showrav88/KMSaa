@@ -1,7 +1,7 @@
 /**
  * Runs holdout URLs through classifyProduct and reports KMS hit rate.
  */
-import "dotenv/config";
+import "./load-env";
 import { readFileSync } from "fs";
 import { join } from "path";
 import { classifyProduct } from "../src/lib/kms-engine";

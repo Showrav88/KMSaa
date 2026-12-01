@@ -1,7 +1,7 @@
 /**
  * Ingests sample-products.jsonl in batches of 250 with simple retry.
  */
-import "dotenv/config";
+import "./load-env";
 import { createReadStream } from "fs";
 import { createInterface } from "readline";
 import { join } from "path";

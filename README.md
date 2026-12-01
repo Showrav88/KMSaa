@@ -10,7 +10,9 @@ Self-learning **Category** (Google Product Taxonomy) and **Gender** classificati
 
 ## Setup
 
-1. Copy `.env.example` → `.env.local` and set:
+1. In the **repo root** (same folder as `package.json`), copy `.env.example` → `.env.local` and set:
+
+   On Windows (`D:\KMSaa\.env.local` — not inside `src\`). If the file is missing, older scripts failed with `node: .env.local: not found`.
    - `MONGODB_URI` — from Atlas: **Connect → Drivers** → copy `mongodb+srv://...` (cluster-wide; not tied to one database)
    - Optional `MONGODB_DB_NAME=test` if you want KMS data beside `notes` / `posts` / `users`
    - `GOOGLE_GENERATIVE_AI_API_KEY` ([Google AI Studio](https://aistudio.google.com/apikey))
