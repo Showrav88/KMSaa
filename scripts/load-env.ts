@@ -3,14 +3,14 @@ import { resolve } from "path";
 import dotenv from "dotenv";
 
 const root = process.cwd();
-for (const name of [".env.local", ".env"]) {
-  const path = resolve(root, name);
-  if (existsSync(path)) {
-    dotenv.config({ path });
-    return;
-  }
-}
+const envFile = [".env.local", ".env"]
+  .map((name) => resolve(root, name))
+  .find((path) => existsSync(path));
 
-console.warn(
-  "[load-env] No .env.local or .env found in project root. Copy .env.example → .env.local",
-);
+if (envFile) {
+  dotenv.config({ path: envFile });
+} else {
+  console.warn(
+    "[load-env] No .env.local or .env found in project root. Copy .env.example → .env.local",
+  );
+}
