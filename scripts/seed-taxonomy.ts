@@ -32,6 +32,9 @@ async function main() {
 
   for (let i = 0; i < lines.length; i += BATCH) {
     const chunk = lines.slice(i, i + BATCH);
+    console.log(
+      `  Embedding batch ${Math.floor(i / BATCH) + 1}/${Math.ceil(lines.length / BATCH)} (${chunk.length} paths)…`,
+    );
     const embeddings = await embedManyTexts(
       chunk.map((p) => `taxonomy category: ${p}`),
     );
