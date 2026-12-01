@@ -6,7 +6,7 @@ Self-learning **Category** (Google Product Taxonomy) and **Gender** classificati
 
 - Next.js 15 (App Router) + TypeScript + Tailwind
 - MongoDB Atlas — one **cluster URI** can hold many databases; KMS defaults to `apparel_kms.taxonomy_nodes`, or set `MONGODB_DB_NAME=test` to use your existing `test` database on the same cluster
-- Vercel AI SDK + `@ai-sdk/google` (`text-embedding-004`, `gemini-2.0-flash`)
+- Vercel AI SDK + `@ai-sdk/google` (`gemini-embedding-001`, `gemini-2.0-flash`)
 
 ## Setup
 

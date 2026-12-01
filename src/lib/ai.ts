@@ -1,18 +1,31 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { embed, embedMany, generateObject } from "ai";
-import { EnrichmentSchema, type EnrichmentResult } from "@/types/taxonomy";
+import {
+  EMBEDDING_DIMENSIONS,
+  EnrichmentSchema,
+  type EnrichmentResult,
+} from "@/types/taxonomy";
 
 const google = createGoogleGenerativeAI({
   apiKey: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
 });
 
-const EMBEDDING_MODEL = "text-embedding-004";
+/** Google AI Studio (v1beta); `text-embedding-004` is not available on this API. */
+const EMBEDDING_MODEL = "gemini-embedding-001";
 const CHAT_MODEL = "gemini-2.0-flash";
+
+const embeddingProviderOptions = {
+  google: {
+    outputDimensionality: EMBEDDING_DIMENSIONS,
+    taskType: "SEMANTIC_SIMILARITY" as const,
+  },
+};
 
 export async function embedText(text: string): Promise<number[]> {
   const { embedding } = await embed({
     model: google.textEmbeddingModel(EMBEDDING_MODEL),
     value: text,
+    providerOptions: embeddingProviderOptions,
   });
   return embedding;
 }
@@ -21,6 +34,7 @@ export async function embedManyTexts(texts: string[]): Promise<number[][]> {
   const { embeddings } = await embedMany({
     model: google.textEmbeddingModel(EMBEDDING_MODEL),
     values: texts,
+    providerOptions: embeddingProviderOptions,
   });
   return embeddings;
 }

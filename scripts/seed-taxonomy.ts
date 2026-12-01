@@ -1,6 +1,6 @@
 /**
  * Seeds Google Apparel taxonomy paths into MongoDB with embeddings.
- * Requires Atlas Vector Search index `vector_index` on `embedding` (768 dims).
+ * Requires Atlas Vector Search index `vector_index` on `embedding` (768 dims, gemini-embedding-001).
  */
 import "./load-env";
 import { assertSeedEnv } from "./seed-env-check";
