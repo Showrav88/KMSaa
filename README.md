@@ -1,1 +1,48 @@
-# KMSaa
+# Apparel KMS Portal
+
+Self-learning **Category** (Google Product Taxonomy) and **Gender** classification for global apparel and accessories, using URL slugs, MongoDB Atlas Vector Search, and **Google Gemini** (free-tier friendly).
+
+## Stack
+
+- Next.js 15 (App Router) + TypeScript + Tailwind
+- MongoDB Atlas (`apparel_kms.taxonomy_nodes`)
+- Vercel AI SDK + `@ai-sdk/google` (`text-embedding-004`, `gemini-2.0-flash`)
+
+## Setup
+
+1. Copy `.env.example` → `.env.local` and set:
+   - `MONGODB_URI` (your Atlas connection string — same value you add on Render)
+   - `GOOGLE_GENERATIVE_AI_API_KEY` ([Google AI Studio](https://aistudio.google.com/apikey))
+
+2. Create the vector index — see [docs/atlas-vector-index.md](docs/atlas-vector-index.md).
+
+3. Install and seed:
+
+```bash
+npm install
+npm run seed:taxonomy
+npm run seed:dataset
+```
+
+4. Dev server:
+
+```bash
+npm run dev
+```
+
+## Deploy on Render
+
+1. Connect this repo as a **Web Service**.
+2. Render reads `render.yaml` (build: `npm run build`, start: `npm start`).
+3. Set environment variables in the Render dashboard:
+   - `MONGODB_URI`
+   - `GOOGLE_GENERATIVE_AI_API_KEY`
+
+## API
+
+- `POST /api/classify` — body: `{ url, title?, description?, siteProductType? }` or `{ items: [...] }`
+- `POST /api/kms/verify` — human verify lock: `{ normalizedKey, categoryPath, gender, embeddingText }`
+
+## Architecture
+
+See [PLAN.md](PLAN.md) for the full master plan.

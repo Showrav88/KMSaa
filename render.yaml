@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: apparel-kms-portal
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false
+      - key: GOOGLE_GENERATIVE_AI_API_KEY
+        sync: false
